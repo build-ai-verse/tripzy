@@ -174,7 +174,7 @@ export default function ExportDialog({ trip, customAudio, photos, onClose, onExp
             </div>
             <div className="flex gap-2">
               <button className="btn btn-lg flex-1" onClick={save}><IconDownload /> Save</button>
-              {canShare && <button className="btn btn-sun btn-lg flex-1" onClick={share}><IconShare /> Share</button>}
+              {canShare && <button className="btn btn-lg flex-1" onClick={share}><IconShare /> Share</button>}
             </div>
             <button className="btn btn-ghost" onClick={() => { setResult(null); setPhase("idle"); }}>Make another version</button>
           </>

@@ -300,7 +300,7 @@ export default function Player({ trip, customAudio, onLegsResolved, autoPlay, lo
             />
             <canvas ref={overlayRef} role="img" aria-label="Video preview" className="absolute inset-0 size-full" />
             {tracing && <span className="absolute bottom-14 left-1/2 flex -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full bg-black/70 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur"><span className="spinner size-3.5 border-2" />Refining the railway line…</span>}
-            {badge && <span className="absolute right-3 top-3 rounded-full bg-sun px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wider text-sun-ink">{badge}</span>}
+            {badge && <span className="absolute right-3 top-3 rounded-full bg-black/50 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur">{badge}</span>}
             {!playing && plan && engine && !loop && (
               <span className="pointer-events-none absolute inset-0 grid place-items-center">
                 <span className="grid size-16 place-items-center rounded-full bg-black/45 text-white backdrop-blur-md transition hover:scale-105"><IconPlay size={28} /></span>
@@ -308,7 +308,7 @@ export default function Player({ trip, customAudio, onLegsResolved, autoPlay, lo
             )}
             {(loading || !plan) && !error && (
               <div className="absolute inset-0 grid place-items-center bg-[#05060a]/70 text-sm font-semibold text-muted backdrop-blur-sm">
-                <div className="flex flex-col items-center gap-3"><div className="spinner" />Spinning up the globe…</div>
+                <div className="flex flex-col items-center gap-3"><div className="spinner" />Loading map…</div>
               </div>
             )}
             {error && <div className="absolute inset-0 grid place-items-center bg-[#05060a]/85 p-6 text-center text-sm">{error}</div>}

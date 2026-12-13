@@ -12,17 +12,16 @@ import type { Mode } from "@/lib/types";
 import { parseShared, shareUrl } from "@/lib/share";
 import Player from "./Player";
 import PanelBoundary from "./PanelBoundary";
-import { BannersPanel, PlaceSearch, SoundPanel, StopsPanel, StylePanel, addPlace, type Update } from "./Panels";
-import { IconClose, IconDownload, IconFolder, IconLink, IconMusic, IconPin, IconPlus, IconSliders, IconSpark, IconTrash, Logo } from "./Icons";
+import { PlaceSearch, SoundPanel, StopsPanel, StylePanel, addPlace, type Update } from "./Panels";
+import { IconClose, IconDownload, IconFolder, IconLink, IconMusic, IconPin, IconPlus, IconSliders, IconTrash, Logo } from "./Icons";
 
 const ExportDialog = dynamic(() => import("./ExportDialog"), { ssr: false });
 
-type Tab = "stops" | "style" | "sound" | "banners";
+type Tab = "stops" | "style" | "sound";
 const TABS: { id: Tab; label: string; icon: React.ReactNode }[] = [
   { id: "stops", label: "Route", icon: <IconPin size={18} /> },
-  { id: "style", label: "Style", icon: <IconSliders size={18} /> },
-  { id: "sound", label: "Sound", icon: <IconMusic size={18} /> },
-  { id: "banners", label: "Banners", icon: <IconSpark size={18} /> },
+  { id: "style", label: "Look", icon: <IconSliders size={18} /> },
+  { id: "sound", label: "Music", icon: <IconMusic size={18} /> },
 ];
 
 export default function Studio() {
@@ -115,7 +114,7 @@ export default function Studio() {
     const url = shareUrl(trip);
     try {
       if (navigator.share && matchMedia("(pointer: coarse)").matches) await navigator.share({ title: trip.title, url });
-      else { await navigator.clipboard.writeText(url); flash("Link copied ✨"); }
+      else { await navigator.clipboard.writeText(url); flash("Link copied"); }
     } catch { /* user closed the share sheet */ }
   };
   const goTab = (t: Tab) => {
@@ -135,57 +134,53 @@ export default function Studio() {
       {/* ---------------- nav ---------------- */}
       <header className="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-5">
         <nav className="glass mx-auto flex h-14 max-w-7xl items-center gap-2 rounded-full pl-2 pr-2 sm:pl-3">
-          <a href="#studio" className="flex items-center gap-2 pr-2 font-display text-xl font-extrabold tracking-tight">
-            <Logo size={34} /> Tripzy
+          <a href="#studio" className="flex items-center gap-2 pr-2 font-display text-lg font-bold tracking-tight">
+            <Logo size={30} /> Tripzy
           </a>
-          <div className="ml-4 hidden items-center gap-1 text-sm font-semibold text-muted md:flex">
-            <a href="#features" className="rounded-full px-3 py-2 hover:bg-white/5 hover:text-fg">Features</a>
-            <a href="#how" className="rounded-full px-3 py-2 hover:bg-white/5 hover:text-fg">How it works</a>
-            <a href="#faq" className="rounded-full px-3 py-2 hover:bg-white/5 hover:text-fg">FAQ</a>
-            <a href="#start" className="rounded-full px-3 py-2 hover:bg-white/5 hover:text-fg">Get started</a>
+          <div className="ml-4 hidden items-center gap-1 text-sm text-muted md:flex">
+            <a href="#features" className="rounded-full px-3 py-2 transition hover:text-fg">Features</a>
+            <a href="#how" className="rounded-full px-3 py-2 transition hover:text-fg">How it works</a>
+            <a href="#faq" className="rounded-full px-3 py-2 transition hover:text-fg">FAQ</a>
           </div>
           <div className="ml-auto flex items-center gap-1.5">
             <button className="btn btn-ghost h-11 px-3 sm:px-4" onClick={() => { refresh(); setDrawer(true); }} aria-label="My trips">
               <IconFolder size={18} /> <span className="hidden sm:inline">My trips</span>
               {trips.length > 0 && <span className="grid min-w-5 place-items-center rounded-full bg-surface-3 px-1.5 text-[11px] font-bold">{trips.length}</span>}
             </button>
-            <button className="btn btn-primary h-11" onClick={exportNow}><IconDownload size={18} /> <span className="hidden sm:inline">Export</span></button>
+            {ready && <button className="btn btn-primary h-11" onClick={exportNow}><IconDownload size={18} /> <span className="hidden sm:inline">Export</span></button>}
           </div>
         </nav>
       </header>
 
       {/* ---------------- hero = studio ---------------- */}
       <section id="studio" className="relative overflow-x-clip pt-24 pb-28 lg:pb-16">
-        <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
-          <div className="absolute -left-40 -top-40 size-[520px] rounded-full bg-brand/20 blur-[120px]" />
-          <div className="absolute -right-40 top-40 size-[480px] rounded-full bg-[#7c5cff]/25 blur-[120px]" />
-          <div className="absolute inset-0 bg-[linear-gradient(rgb(255_255_255/0.035)_1px,transparent_1px),linear-gradient(90deg,rgb(255_255_255/0.035)_1px,transparent_1px)] bg-[size:48px_48px] [mask-image:radial-gradient(ellipse_at_top,black_30%,transparent_75%)]" />
-        </div>
 
-        <div className="mx-auto grid max-w-7xl gap-8 px-4 sm:px-6 lg:grid-cols-[minmax(380px,460px)_minmax(0,1fr)] lg:gap-12">
+        <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)] gap-8 px-4 sm:px-6 lg:grid-cols-[minmax(380px,460px)_minmax(0,1fr)] lg:gap-12">
           {/* left: headline + controls */}
           <div className="flex min-w-0 flex-col gap-6 max-lg:contents">
             {empty ? (
-              <div className="flex flex-col gap-5 pt-4 max-lg:order-1 lg:pt-10">
-                <span className="chip w-fit border-brand/40 bg-brand/10 text-brand">🌍 3D globe · free · no sign-up</span>
-                <h1 className="text-[44px] font-extrabold leading-[0.95] tracking-tight sm:text-6xl">
-                  Your trip,{" "}
-                  <span className="bg-gradient-to-r from-brand via-[#8be9ff] to-sun bg-clip-text text-transparent">but make it a movie.</span>
+              <div className="flex flex-col gap-6 pt-6 max-lg:order-1 lg:pt-16">
+                <h1 className="text-[44px] font-bold leading-[1.02] tracking-tight sm:text-6xl">
+                  Your trip,<br />
+                  <span className="text-muted">as a movie.</span>
                 </h1>
-                <p className="max-w-md text-lg leading-relaxed text-muted">Drop your stops, pick plane, train, car, bike or boat, and get a 3D globe video with music, emojis and splash banners. Rendered right here in your browser.</p>
-                <PlaceSearch big id="hero-search" label="First stop" placeholder="Where did it start? Try “Lisbon”" onPick={(p) => update((t) => addPlace(t, p))} />
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-sm text-muted">or remix</span>
-                  {SAMPLES.map((s) => (
-                    <button key={s.id} className="chip transition hover:-translate-y-0.5 hover:border-brand/60" onClick={() => loadSample(s.make)}>{s.emoji} {s.label}</button>
+                <p className="max-w-md text-lg leading-relaxed text-muted">Add the places you went. Tripzy turns them into an animated 3D globe video with music, ready to share.</p>
+                <PlaceSearch big id="hero-search" label="Where did your trip start?" placeholder="Search a city, e.g. Lisbon" onPick={(p) => update((t) => addPlace(t, p))} />
+                <p className="text-sm text-muted">
+                  Or try a sample:{" "}
+                  {SAMPLES.map((s, i) => (
+                    <span key={s.id}>
+                      <button className="font-medium text-fg underline-offset-4 transition hover:text-brand hover:underline" onClick={() => loadSample(s.make)}>{s.label}</button>
+                      {i < SAMPLES.length - 1 ? ", " : ""}
+                    </span>
                   ))}
-                </div>
+                </p>
               </div>
             ) : (
               <div className="flex flex-col gap-2 pt-2 max-lg:order-1">
                 <h1 className="sr-only">Tripzy travel route video maker</h1>
                 <div className="flex items-center gap-2">
-                  <span className="chip border-brand/40 bg-brand/10 text-brand">{shared ? "🔗 Shared trip" : "✏️ Studio"}</span>
+                  <span className="text-sm font-medium text-muted">{shared ? "Shared trip" : "Your trip"}</span>
                   <button className="btn btn-ghost ml-auto h-9 min-h-9 px-3 text-sm" onClick={share}><IconLink size={16} /> Share</button>
                   <button className="btn btn-ghost h-9 min-h-9 px-3 text-sm" onClick={startNew}><IconPlus size={16} /> New</button>
                 </div>
@@ -207,7 +202,6 @@ export default function Studio() {
                   {tab === "stops" && <StopsPanel trip={trip} update={update} />}
                   {tab === "style" && <StylePanel trip={trip} update={update} onPhotoChange={() => setPhotoRev((n) => n + 1)} />}
                   {tab === "sound" && <SoundPanel trip={trip} update={update} onCustomAudio={setCustomAudio} />}
-                  {tab === "banners" && <BannersPanel trip={trip} update={update} />}
                   </PanelBoundary>
                 </div>
               </div>
@@ -226,7 +220,6 @@ export default function Studio() {
                 autoPlay={!ready}
                 loop={!ready}
                 badge={ready ? undefined : trip.stops.length === 1 ? "Add one more stop" : "Demo"}
-                tilt
               />
             )}
             {!trip && <div className="mx-auto aspect-[9/16] w-full max-w-[380px] animate-pulse rounded-[30px] bg-surface-2" />}

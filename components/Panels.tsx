@@ -10,7 +10,7 @@ import { auditionTrack } from "@/lib/audio";
 import { MUSIC, VIBES, type LibraryTrackId, type Vibe } from "@/lib/music";
 import { setCustomAudio, setVehiclePhoto } from "@/lib/store";
 import { shrinkImage } from "@/lib/photo";
-import { IconCamera, IconClose, IconDown, IconPause, IconPlay, IconRoute, IconSearch, IconTrash, IconUp, IconUpload, ModeIcon } from "./Icons";
+import { IconClose, IconDown, IconPause, IconPlay, IconRoute, IconSearch, IconTrash, IconUp, IconUpload, ModeIcon } from "./Icons";
 
 const RouteEditor = dynamic(() => import("./RouteEditor"), { ssr: false });
 
@@ -18,7 +18,7 @@ export type Update = (fn: (t: Trip) => Trip) => void;
 
 const H = ({ children, hint }: { children: React.ReactNode; hint?: string }) => (
   <div className="flex items-baseline justify-between gap-3">
-    <h3 className="text-lg font-bold tracking-tight">{children}</h3>
+    <h3 className="font-sans text-[17px] font-semibold tracking-normal">{children}</h3>
     {hint && <span className="text-xs font-medium text-muted">{hint}</span>}
   </div>
 );
@@ -31,6 +31,17 @@ const Toggle = ({ label, sub, checked, onChange }: { label: string; sub?: string
     </span>
     <input type="checkbox" className="switch" checked={checked} onChange={(e) => onChange(e.target.checked)} />
   </label>
+);
+
+/** Advanced settings, folded away so the essentials stay simple. */
+const More = ({ children, label = "More options" }: { children: React.ReactNode; label?: string }) => (
+  <details className="group rounded-2xl border border-line bg-surface-2/50 open:bg-transparent">
+    <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-2xl px-4 py-3 text-[15px] font-semibold text-muted transition hover:text-fg group-open:text-fg [&::-webkit-details-marker]:hidden">
+      {label}
+      <span className="transition group-open:rotate-180"><IconDown size={16} /></span>
+    </summary>
+    <div className="flex flex-col gap-6 px-1 pb-2 pt-3">{children}</div>
+  </details>
 );
 
 export const addPlace = (t: Trip, p: PlaceResult): Trip => {
@@ -79,6 +90,7 @@ export function StopsPanel({ trip, update }: { trip: Trip; update: Update }) {
     <div className="flex flex-col gap-3">
       <H hint={trip.stops.length ? `${trip.stops.length} stop${trip.stops.length === 1 ? "" : "s"}` : undefined}>Your route</H>
       {trip.stops.length === 0 && <p className="text-sm leading-relaxed text-muted">Search the first place you went. Two stops and you have a video.</p>}
+      {trip.stops.length > 1 && <p className="text-xs leading-relaxed text-muted">Tap an icon between stops to pick how you travelled.</p>}
       <ol className="flex flex-col">
         {trip.stops.map((s, i) => {
           const leg = trip.legs[i];
@@ -87,7 +99,7 @@ export function StopsPanel({ trip, update }: { trip: Trip; update: Update }) {
             <li key={s.id} className="flex flex-col">
               <div className="group flex items-center gap-3 rounded-2xl border border-line bg-surface-2 p-2 pr-1.5 transition hover:border-line-strong">
                 <button
-                  className={`grid size-12 flex-none place-items-center rounded-xl text-2xl transition active:scale-90 ${picker === s.id ? "bg-sun" : "bg-surface-3 hover:bg-white/15"}`}
+                  className={`grid size-11 flex-none place-items-center rounded-xl text-xl transition ${picker === s.id ? "bg-white/15" : "bg-surface-3 hover:bg-white/10"}`}
                   aria-label={`Change emoji for ${s.name}`}
                   aria-expanded={picker === s.id}
                   onClick={() => setPicker(picker === s.id ? null : s.id)}
@@ -100,7 +112,7 @@ export function StopsPanel({ trip, update }: { trip: Trip; update: Update }) {
                   <label className="sr-only" htmlFor={`d-${s.id}`}>Date</label>
                   <input id={`d-${s.id}`} type="date" value={s.date ?? ""} onChange={(e) => patch(s.id, { date: e.target.value || undefined })} className="bg-transparent text-xs text-muted outline-none [color-scheme:dark]" />
                 </div>
-                <div className="flex items-center opacity-70 transition group-hover:opacity-100">
+                <div className="flex items-center text-muted transition [@media(hover:hover)]:opacity-0 group-focus-within:opacity-100 group-hover:opacity-100">
                   <button className="grid size-9 place-items-center rounded-full hover:bg-white/10 disabled:opacity-30" aria-label={`Move ${s.name} up`} disabled={i === 0} onClick={() => move(i, -1)}><IconUp size={16} /></button>
                   <button className="grid size-9 place-items-center rounded-full hover:bg-white/10 disabled:opacity-30" aria-label={`Move ${s.name} down`} disabled={i === trip.stops.length - 1} onClick={() => move(i, 1)}><IconDown size={16} /></button>
                   <button className="grid size-9 place-items-center rounded-full hover:bg-danger/20 hover:text-danger" aria-label={`Remove ${s.name}`} onClick={() => remove(s.id)}><IconTrash size={16} /></button>
@@ -111,7 +123,7 @@ export function StopsPanel({ trip, update }: { trip: Trip; update: Update }) {
                   <span className="label">Emoji for {s.name}</span>
                   <div className="grid grid-cols-8 gap-1">
                     {EMOJI_CHOICES.map((e) => (
-                      <button key={e} aria-pressed={s.emoji === e} aria-label={`Use ${e}`} onClick={() => { patch(s.id, { emoji: e }); setPicker(null); }} className="grid aspect-square place-items-center rounded-lg text-xl transition hover:bg-white/10 active:scale-90 aria-pressed:bg-sun">{e}</button>
+                      <button key={e} aria-pressed={s.emoji === e} aria-label={`Use ${e}`} onClick={() => { patch(s.id, { emoji: e }); setPicker(null); }} className="grid aspect-square place-items-center rounded-lg text-xl transition hover:bg-white/10 aria-pressed:bg-white/15">{e}</button>
                     ))}
                   </div>
                   <input className="input h-10" maxLength={8} placeholder="Or type any emoji, e.g. 🎢" aria-label="Custom emoji" onChange={(e) => { const v = [...e.target.value].slice(-2).join("").trim(); if (v) patch(s.id, { emoji: v }); }} />
@@ -127,7 +139,7 @@ export function StopsPanel({ trip, update }: { trip: Trip; update: Update }) {
                         aria-label={`${MODE_LABEL[m]} to ${trip.stops[i + 1]?.name}`}
                         title={MODE_LABEL[m]}
                         onClick={() => setMode(i, m)}
-                        className="grid size-9 flex-none place-items-center rounded-full border border-transparent text-muted transition hover:bg-white/10 hover:text-fg active:scale-90 aria-pressed:border-brand aria-pressed:bg-brand aria-pressed:text-brand-ink"
+                        className="grid size-9 flex-none place-items-center rounded-full border border-transparent text-muted transition hover:bg-white/10 hover:text-fg aria-pressed:bg-fg aria-pressed:text-bg"
                       >
                         <ModeIcon mode={m} size={17} />
                       </button>
@@ -135,22 +147,14 @@ export function StopsPanel({ trip, update }: { trip: Trip; update: Update }) {
                   </div>
                   {km !== null && <span className="ml-auto whitespace-nowrap pl-2 text-xs font-medium tabular-nums text-muted">{km.toLocaleString("en-US")} km</span>}
                   <button
-                    className={`relative grid size-9 flex-none place-items-center rounded-full transition hover:bg-white/10 hover:text-fg active:scale-90 ${leg.via?.length ? "text-brand" : "text-muted"} ${km === null ? "ml-auto" : ""}`}
-                    aria-label={`Change the route to ${trip.stops[i + 1]?.name} on the map`}
-                    title={leg.via?.length ? "Edit your route on the map" : "Change route on the map"}
-                    onClick={() => setDrawing(i)}
-                  >
-                    <IconRoute size={17} />
-                  </button>
-                  <button
-                    className={`relative grid size-9 flex-none place-items-center rounded-full transition hover:bg-white/10 active:scale-90 ${legOpen === i ? "bg-white/10 text-fg" : "text-muted"}`}
-                    aria-label={`Camera and path to ${trip.stops[i + 1]?.name}`}
+                    className={`relative grid size-9 flex-none place-items-center rounded-full transition hover:bg-white/10 hover:text-fg ${legOpen === i ? "bg-white/10 text-fg" : "text-muted"} ${km === null ? "ml-auto" : ""}`}
+                    aria-label={`Path and camera to ${trip.stops[i + 1]?.name}`}
                     aria-expanded={legOpen === i}
-                    title="Camera and path"
+                    title="Change path or camera"
                     onClick={() => setLegOpen(legOpen === i ? null : i)}
                   >
-                    <IconCamera size={17} />
-                    {(!!leg.camera || leg.zoom !== undefined) && <span aria-hidden className="absolute right-1 top-1 size-2 rounded-full bg-brand" />}
+                    <IconRoute size={17} />
+                    {(!!leg.camera || leg.zoom !== undefined || !!leg.via?.length) && <span aria-hidden className="absolute right-1 top-1 size-2 rounded-full bg-brand" />}
                   </button>
                 </div>
               )}
@@ -186,7 +190,17 @@ function LegSettings({ trip, index, onPatch, onDraw }: { trip: Trip; index: numb
   return (
     <div className="mb-2 ml-6 flex animate-rise flex-col gap-3 rounded-2xl border border-line-strong bg-surface p-3">
       <div className="flex flex-col gap-1.5">
-        <span className="label">Camera to {to}</span>
+        <span className="label">Path to {to}</span>
+        <div className="flex items-center gap-2">
+          <button className="btn btn-ghost h-10 min-h-10 flex-1 px-3 text-sm" onClick={onDraw}><IconRoute size={16} /> {leg.via?.length ? "Edit path on map" : "Draw path on map"}</button>
+          {!!leg.via?.length && (
+            <button className="btn btn-ghost h-10 min-h-10 px-3 text-sm" onClick={() => onPatch({ via: undefined, coords: undefined, key: undefined })} title="Go back to the automatic route">Reset</button>
+          )}
+        </div>
+        {!!leg.via?.length && <p className="text-xs text-muted">Drawn path through {leg.via.length} point{leg.via.length === 1 ? "" : "s"}.</p>}
+      </div>
+      <div className="flex flex-col gap-1.5">
+        <span className="label">Camera</span>
         <div className="seg">
           <button aria-pressed={!leg.camera} onClick={() => onPatch({ camera: undefined })} title={`Use the trip camera (${CAMERA_LABEL[tripCam]})`}>Trip</button>
           {(["wide", "follow", "chase"] as CameraMode[]).map((c) => (
@@ -205,13 +219,6 @@ function LegSettings({ trip, index, onPatch, onDraw }: { trip: Trip; index: numb
         <input id={`lz-${index}`} type="range" min={-3} max={4} step={0.25} value={zoom} onChange={(e) => onPatch({ zoom: Number(e.target.value) })} />
         <div className="flex justify-between text-xs text-muted"><span>Out</span><span>In</span></div>
       </div>
-      <div className="flex items-center gap-2">
-        <button className="btn btn-ghost h-10 min-h-10 flex-1 px-3 text-sm" onClick={onDraw}><IconRoute size={16} /> {leg.via?.length ? "Edit path on map" : "Draw path on map"}</button>
-        {!!leg.via?.length && (
-          <button className="btn btn-ghost h-10 min-h-10 px-3 text-sm" onClick={() => onPatch({ via: undefined, coords: undefined, key: undefined })} title="Go back to the automatic route">Reset path</button>
-        )}
-      </div>
-      {!!leg.via?.length && <p className="text-xs text-muted">Drawn path through {leg.via.length} point{leg.via.length === 1 ? "" : "s"}.</p>}
     </div>
   );
 }
@@ -250,7 +257,7 @@ export function PlaceSearch({ onPick, label = "Add a stop", big, id = "addstop",
   return (
     <div ref={boxRef} className="relative">
       <label className={big ? "sr-only" : "label mb-1.5 block"} htmlFor={id}>{label}</label>
-      <div className={`flex items-center gap-3 rounded-2xl border bg-surface-2 px-4 transition focus-within:border-brand focus-within:ring-4 focus-within:ring-brand/20 ${big ? "h-16 border-line-strong text-lg shadow-glow" : "h-12 border-line-strong"}`}>
+      <div className={`flex items-center gap-3 rounded-2xl border bg-surface-2 px-4 transition focus-within:border-brand/70 focus-within:ring-4 focus-within:ring-brand/10 ${big ? "h-14 border-line-strong text-[17px]" : "h-12 border-line-strong"}`}>
         <IconSearch size={big ? 22 : 18} />
         <input
           id={id}
@@ -323,12 +330,11 @@ export function StylePanel({ trip, update, onPhotoChange }: { trip: Trip; update
   return (
     <div className="flex flex-col gap-6">
       <section className="flex flex-col gap-3">
-        <H hint="one tap, whole look">Vibes</H>
+        <H hint="one tap, whole look">Pick a vibe</H>
         <div className="grid grid-cols-2 gap-2">
           {PRESETS.map((p) => (
-            <button key={p.id} onClick={() => applyPreset(p)} className={`group relative h-20 overflow-hidden rounded-2xl bg-gradient-to-br ${p.grad} p-3 text-left transition active:scale-95`}>
-              <span className="absolute -right-2 -top-2 text-4xl transition group-hover:rotate-12 group-hover:scale-110">{p.emoji}</span>
-              <span className="absolute bottom-2.5 left-3 rounded-full bg-black/55 px-2.5 py-1 text-[13px] font-bold text-white backdrop-blur">{p.name}</span>
+            <button key={p.id} onClick={() => applyPreset(p)} className={`relative h-20 overflow-hidden rounded-2xl bg-gradient-to-br ${p.grad} p-3 text-left transition hover:opacity-90`}>
+              <span className="absolute bottom-2.5 left-3 rounded-full bg-black/50 px-2.5 py-1 text-[13px] font-semibold text-white backdrop-blur">{p.name}</span>
             </button>
           ))}
         </div>
@@ -345,23 +351,21 @@ export function StylePanel({ trip, update, onPhotoChange }: { trip: Trip; update
             </button>
           ))}
         </div>
-        <Toggle label="3D globe + terrain" sub="Tilted camera, mountains, sky" checked={trip.view3d} onChange={(v) => update((t) => ({ ...t, view3d: v }))} />
       </section>
       <section className="flex flex-col gap-3">
         <H>Ride colour</H>
         <div className="flex flex-wrap gap-2">
           {VEHICLE_COLORS.map((c) => (
-            <button key={c} aria-label={`Vehicle colour ${c}`} aria-pressed={(trip.vehicleColor ?? "").toUpperCase() === c} onClick={() => update((t) => ({ ...t, vehicleColor: c }))} className="size-10 rounded-full border-2 border-white/20 transition hover:scale-110 active:scale-95 aria-pressed:scale-110 aria-pressed:ring-4 aria-pressed:ring-brand/60" style={{ background: c }} />
+            <button key={c} aria-label={`Vehicle colour ${c}`} aria-pressed={(trip.vehicleColor ?? "").toUpperCase() === c} onClick={() => update((t) => ({ ...t, vehicleColor: c }))} className="size-10 rounded-full border border-white/15 transition aria-pressed:ring-2 aria-pressed:ring-fg aria-pressed:ring-offset-2 aria-pressed:ring-offset-surface" style={{ background: c }} />
           ))}
-          <label className="relative grid size-10 cursor-pointer place-items-center overflow-hidden rounded-full border-2 border-dashed border-white/30 text-lg" title="Custom colour">
-            <span aria-hidden>🎨</span>
+          <label className="relative grid size-10 cursor-pointer place-items-center overflow-hidden rounded-full border border-dashed border-white/30 text-lg text-muted" title="Custom colour">
+            <span aria-hidden>+</span>
             <input type="color" value={trip.vehicleColor || "#FF5A5F"} onChange={(e) => update((t) => ({ ...t, vehicleColor: e.target.value }))} className="absolute inset-0 cursor-pointer opacity-0" aria-label="Custom vehicle colour" />
           </label>
         </div>
       </section>
-      <RidePanel trip={trip} update={update} onPhotoChange={onPhotoChange} />
       <section className="flex flex-col gap-3">
-        <H>Shape</H>
+        <H>Video size</H>
         <div className="seg">
           {(["9:16", "1:1", "16:9"] as Aspect[]).map((a) => (
             <button key={a} aria-pressed={trip.aspect === a} onClick={() => update((t) => ({ ...t, aspect: a }))}>{a === "9:16" ? "9:16 Reels" : a === "1:1" ? "1:1 Feed" : "16:9 YouTube"}</button>
@@ -369,9 +373,11 @@ export function StylePanel({ trip, update, onPhotoChange }: { trip: Trip; update
         </div>
       </section>
       <section className="flex flex-col gap-2">
-        <label htmlFor="dur" className="flex items-baseline justify-between"><span className="text-lg font-bold">Length</span><span className="text-sm font-semibold tabular-nums text-brand">{trip.duration}s</span></label>
+        <label htmlFor="dur" className="flex items-baseline justify-between"><span className="text-[17px] font-semibold">Length</span><span className="text-sm font-semibold tabular-nums text-brand">{trip.duration}s</span></label>
         <input id="dur" type="range" min={8} max={60} value={trip.duration} onChange={(e) => update((t) => ({ ...t, duration: Number(e.target.value) }))} />
       </section>
+      <More>
+      <Toggle label="3D globe + terrain" sub="Tilted camera, mountains, sky" checked={trip.view3d} onChange={(v) => update((t) => ({ ...t, view3d: v }))} />
       <section className="flex flex-col gap-3">
         <H hint={trip.follow && trip.chase ? "Third person, turns with the ride" : "Default for every leg"}>Camera</H>
         <div className="seg">
@@ -400,9 +406,10 @@ export function StylePanel({ trip, update, onPhotoChange }: { trip: Trip; update
           <div className="flex justify-between text-xs text-muted"><span>Out</span><span>In</span></div>
         </div>
       </section>
-      <div className="flex flex-col gap-2">
-        <Toggle label="Distance counter" checked={trip.showDistance} onChange={(v) => update((t) => ({ ...t, showDistance: v }))} />
-      </div>
+      <BannerOptions trip={trip} update={update} />
+      <RidePanel trip={trip} update={update} onPhotoChange={onPhotoChange} />
+      <Toggle label="Distance counter" checked={trip.showDistance} onChange={(v) => update((t) => ({ ...t, showDistance: v }))} />
+      </More>
     </div>
   );
 }
@@ -458,7 +465,7 @@ function RidePanel({ trip, update, onPhotoChange }: { trip: Trip; update: Update
       </div>
       <div className="flex flex-col gap-3 rounded-2xl border border-line bg-surface-2 p-3">
         <div className="flex flex-col">
-          <span className="text-[15px] font-semibold">📷 Use a photo of your ride</span>
+          <span className="text-[15px] font-semibold">Use a photo of your ride</span>
           <span className="text-xs leading-relaxed text-muted">Your own car, bike or train, shown as a sticker that rides the route. A cut-out PNG (transparent background) looks best. Stays on this device.</span>
         </div>
         <div className="no-scrollbar flex gap-1.5 overflow-x-auto">
@@ -529,15 +536,14 @@ export function SoundPanel({ trip, update, onCustomAudio }: { trip: Trip; update
   };
 
   const list = MUSIC.filter((t) => vibe === "All" || t.vibe === vibe);
-  const vibeColor: Record<Vibe, string> = { Energetic: "bg-[#ff3d9a]/20 text-[#ff8cc4]", Upbeat: "bg-sun/15 text-sun", Chill: "bg-brand/15 text-brand" };
 
   return (
     <div className="flex flex-col gap-5">
       <section className="flex flex-col gap-3">
-        <H hint={`${MUSIC.length} songs`}>Soundtrack</H>
+        <H hint={`${MUSIC.length} songs`}>Pick a song</H>
         <div className="no-scrollbar -mx-1 flex gap-1.5 overflow-x-auto px-1">
           {(["All", ...VIBES] as const).map((v) => (
-            <button key={v} aria-pressed={vibe === v} onClick={() => setVibe(v)} className="chip flex-none transition aria-pressed:border-fg aria-pressed:bg-fg aria-pressed:text-bg">{v === "Energetic" ? "⚡ " : v === "Upbeat" ? "☀️ " : v === "Chill" ? "🌙 " : ""}{v}</button>
+            <button key={v} aria-pressed={vibe === v} onClick={() => setVibe(v)} className="chip flex-none transition aria-pressed:border-fg aria-pressed:bg-fg aria-pressed:text-bg">{v}</button>
           ))}
         </div>
         <div className="flex flex-col gap-1.5">
@@ -552,19 +558,19 @@ export function SoundPanel({ trip, update, onCustomAudio }: { trip: Trip; update
                     <span className="truncate text-[15px] font-semibold">{tr.artist}</span>
                     <span className="truncate text-xs text-muted">“{tr.title}”</span>
                   </span>
-                  <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${vibeColor[tr.vibe]}`}>{tr.vibe}</span>
+                  <span className="text-xs text-muted">{tr.vibe}</span>
                 </button>
                 <button className="btn icon-btn" aria-label={live ? `Stop ${tr.artist}` : `Listen to ${tr.artist}`} onClick={() => audition(tr.id)}>{live ? <IconPause size={16} /> : <IconPlay size={16} />}</button>
               </div>
             );
           })}
           <button aria-pressed={m.track === "none"} onClick={() => setMusic({ track: "none" })} className="option">
-            <span className="grid size-10 flex-none place-items-center rounded-xl bg-surface-3 text-lg">🔇</span>
+            <span className="grid size-10 flex-none place-items-center rounded-xl bg-surface-3 text-muted"><IconClose size={16} /></span>
             <span className="text-[15px] font-semibold">No music</span>
           </button>
           {m.track === "custom" && (
             <div className="option" aria-pressed="true">
-              <span className="grid size-10 flex-none place-items-center rounded-xl bg-brand text-lg text-brand-ink">🎧</span>
+              <span className="grid size-10 flex-none place-items-center rounded-xl bg-brand text-lg text-brand-ink">♪</span>
               <span className="flex min-w-0 flex-col"><span className="truncate text-[15px] font-semibold">{m.customName || "Your song"}</span><span className="text-xs text-muted">From your device</span></span>
             </div>
           )}
@@ -573,14 +579,16 @@ export function SoundPanel({ trip, update, onCustomAudio }: { trip: Trip; update
         <button className="btn border-dashed" onClick={() => fileRef.current?.click()}><IconUpload size={16} /> Use my own song</button>
         <p className="text-xs leading-relaxed text-muted">Your own song is mixed on this device and never uploaded. Only use music you have the rights to share.</p>
       </section>
+      <More>
       <section className="flex flex-col gap-2">
-        <label htmlFor="vol" className="flex items-baseline justify-between"><span className="text-lg font-bold">Volume</span><span className="text-sm font-semibold tabular-nums text-brand">{m.volume}%</span></label>
+        <label htmlFor="vol" className="flex items-baseline justify-between"><span className="text-[17px] font-semibold">Volume</span><span className="text-sm font-semibold tabular-nums text-brand">{m.volume}%</span></label>
         <input id="vol" type="range" min={0} max={100} value={m.volume} onChange={(e) => setMusic({ volume: Number(e.target.value) })} />
       </section>
       <div className="flex flex-col gap-2">
         <Toggle label="Fade in and out" checked={m.fade} onChange={(v) => setMusic({ fade: v })} />
         <Toggle label="Whoosh at each stop" checked={m.whoosh} onChange={(v) => setMusic({ whoosh: v })} />
       </div>
+      </More>
     </div>
   );
 }
@@ -601,17 +609,13 @@ const LOOKS: { id: IntroLook; label: string; cls: string }[] = [
   { id: "ticket", label: "Ticket", cls: "bg-sun text-sun-ink rounded-[8px_22px_8px_22px]" },
 ];
 
-export function BannersPanel({ trip, update }: { trip: Trip; update: Update }) {
+function BannerOptions({ trip, update }: { trip: Trip; update: Update }) {
   const b = trip.banners;
   const setB = (v: Partial<Trip["banners"]>) => update((t) => ({ ...t, banners: { ...t.banners, ...v } }));
   return (
-    <div className="flex flex-col gap-6">
+    <>
       <section className="flex flex-col gap-3">
-        <H>Intro splash</H>
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor="title" className="label">Title</label>
-          <input id="title" className="input" value={trip.title} maxLength={60} onChange={(e) => update((t) => ({ ...t, title: e.target.value }))} placeholder="Summer '26" />
-        </div>
+        <H hint="shows your trip name">Intro title</H>
         <div className="flex flex-col gap-1.5">
           <label htmlFor="subtitle" className="label">Subtitle</label>
           <input id="subtitle" className="input" value={trip.subtitle} maxLength={80} placeholder="e.g. Med loop with the besties" onChange={(e) => update((t) => ({ ...t, subtitle: e.target.value }))} />
@@ -632,6 +636,6 @@ export function BannersPanel({ trip, update }: { trip: Trip; update: Update }) {
         <Toggle label="Emoji confetti" sub="A burst of the stop's emoji on arrival" checked={b.confetti} onChange={(v) => setB({ confetti: v })} />
         <Toggle label="End card" sub="Total km, stops and days" checked={b.outro} onChange={(v) => setB({ outro: v })} />
       </section>
-    </div>
+    </>
   );
 }

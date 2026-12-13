@@ -1,6 +1,7 @@
 /** Public site details used for SEO metadata, sitemap, robots and structured data. */
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://tripzy.build-ai-verse.com").replace(/\/+$/, "");
 export const SITE_NAME = "Tripzy";
+export const PUBLISHER = "Thakur Ventures";
 export const SITE_TITLE = "Tripzy: Travel Route Video Maker with 3D Globe Map Animation";
 export const SITE_DESCRIPTION =
   "Free travel map video maker. Add your stops, pick plane, train, car, bike or boat, and export an animated 3D globe route video with music for Reels, TikTok, Shorts and YouTube. No sign-up, made in your browser.";
